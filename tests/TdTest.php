@@ -92,4 +92,44 @@ class TdTest extends TestCase
         $this->assertStringContainsString('style="color:blue"', $html);
         $this->assertStringContainsString('new value', $html);
     }
+
+    public function testAttributeValuesAreEscaped(): void
+    {
+        $td = new Td('x');
+        $td->setAttribute('title', 'say "hi" & <b>');
+
+        $this->assertSame('<td title="say &quot;hi&quot; &amp; &lt;b&gt;">x</td>', $td->render());
+    }
+
+    public function testAnAlreadyEscapedAttributeValueIsKept(): void
+    {
+        $td = new Td('x');
+        $td->setAttribute('data-url', '/?a=1&amp;b=2');
+
+        $this->assertSame('<td data-url="/?a=1&amp;b=2">x</td>', $td->render());
+    }
+
+    public function testStyleValuesAreEscaped(): void
+    {
+        $td = new Td('x');
+        $td->setStyle('font-family', '"Helvetica", sans-serif');
+
+        $this->assertSame('<td style="font-family:&quot;Helvetica&quot;, sans-serif">x</td>', $td->render());
+    }
+
+    public function testAnInvalidAttributeNameIsSkipped(): void
+    {
+        $td = new Td('x');
+        $td->setAttribute('onclick="alert(1)" x', 'y')
+            ->setAttribute('class', 'ok');
+
+        $this->assertSame('<td class="ok">x</td>', $td->render());
+    }
+
+    public function testTheCellValueIsRawHtml(): void
+    {
+        $td = new Td('<em>a</em> &amp; b');
+
+        $this->assertSame('<td><em>a</em> &amp; b</td>', $td->render());
+    }
 }

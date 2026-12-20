@@ -365,8 +365,7 @@ class TableTest extends TestCase
 
         $html = $table->render();
 
-        // Note: Current implementation doesn't escape, but we test what it does
-        $this->assertStringContainsString('data-value="test"quote"', $html);
+        $this->assertStringContainsString('data-value="test&quot;quote"', $html);
     }
 
     public function testMultipleAttributesInOrder(): void
@@ -380,5 +379,79 @@ class TableTest extends TestCase
 
         $pattern = '/<table\s+id="first"\s+class="second"\s+style="third">/';
         $this->assertMatchesRegularExpression($pattern, $html);
+    }
+
+    public function testTableAttributeValuesAreEscaped(): void
+    {
+        $table = new Table(['A']);
+        $table->hideHeaders()->setAttribute('summary', 'a "b"');
+
+        $this->assertStringStartsWith('<table summary="a &quot;b&quot;">' . "\n", $table->render());
+    }
+
+    public function testAnInvalidTableAttributeNameIsSkipped(): void
+    {
+        $table = new Table(['A']);
+        $table->hideHeaders()->setAttribute('a b', 'c');
+
+        $this->assertStringStartsWith('<table>' . "\n", $table->render());
+    }
+
+    public function testANullCellIsAnEmptyCell(): void
+    {
+        $table = new Table(['A', null]);
+        $table->addRow(['x', null]);
+
+        $html = $table->render();
+        $this->assertStringContainsString('   <th></th>' . "\n", $html);
+        $this->assertStringContainsString('   <td>x</td>' . "\n" . '   <td></td>' . "\n", $html);
+    }
+
+    public function testNumbersAreRenderedAsBefore(): void
+    {
+        $table = new Table([1, 2]);
+        $table->addRow([0, 2.5]);
+
+        $html = $table->render();
+        $this->assertStringContainsString('<th><strong>1</strong></th>', $html);
+        $this->assertStringContainsString('<td>0</td>', $html);
+        $this->assertStringContainsString('<td>2.5</td>', $html);
+    }
+
+    public function testSetColumnWidthOnAMissingColumnIsAnError(): void
+    {
+        $table = new Table(['A', 'B']);
+
+        $this->expectException(\OutOfRangeException::class);
+        $this->expectExceptionMessage('No column 2: the table has 2 columns.');
+        $table->setColumnWidth(2, 10);
+    }
+
+    public function testAFullTableRendersAsBefore(): void
+    {
+        $table = new Table(['Name', 'Age']);
+        $table->setAttribute('class', 't')->setColumnWidth(0, 60);
+        $td = new Td('Total', 2);
+        $td->setStyle('text-align', 'right');
+        $table->addRow(['Jane', '25'])->addRow([$td]);
+
+        $expected = '<table class="t">' . "\n"
+            . ' <thead>' . "\n"
+            . '  <tr>' . "\n"
+            . '   <th style="width:60%"><strong>Name</strong></th>' . "\n"
+            . '   <th><strong>Age</strong></th>' . "\n"
+            . '  </tr>' . "\n"
+            . ' </thead>' . "\n"
+            . ' <tbody>' . "\n"
+            . '  <tr>' . "\n"
+            . '   <td>Jane</td>' . "\n"
+            . '   <td>25</td>' . "\n"
+            . '  </tr>' . "\n"
+            . '  <tr>' . "\n"
+            . '   <td colspan="2" style="text-align:right">Total</td>' . "\n"
+            . '  </tr>' . "\n"
+            . ' </tbody>' . "\n"
+            . '</table>' . "\n";
+        $this->assertSame($expected, $table->render());
     }
 }

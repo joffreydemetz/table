@@ -1,6 +1,6 @@
 # JDZ Table
 
-A simple PHP library for generating HTML tables with ease.
+A small library that builds HTML tables: header cells, rows, colspans, attributes and inline styles.
 
 ## Features
 
@@ -12,7 +12,7 @@ A simple PHP library for generating HTML tables with ease.
 
 ## Requirements
 
-- PHP 8.2 or higher
+- PHP 8.2 or later (tested on 8.2 to 8.6)
 
 ## Installation
 
@@ -43,9 +43,9 @@ Output:
 <table>
  <thead>
   <tr>
-   <td><strong>Name</strong></td>
-   <td><strong>Age</strong></td>
-   <td><strong>City</strong></td>
+   <th><strong>Name</strong></th>
+   <th><strong>Age</strong></th>
+   <th><strong>City</strong></th>
   </tr>
  </thead>
  <tbody>
@@ -64,6 +64,14 @@ Output:
 ```
 
 ## Usage
+
+### Values and escaping
+
+- A cell value is **raw HTML**, rendered as given: escape text that comes from users yourself (`htmlspecialchars()`).
+- Attribute and style values are escaped when rendered (`"` becomes `&quot;`); an entity already in a value is kept, so `&amp;` stays `&amp;`.
+- An attribute whose name is not a valid HTML attribute name (a space, a quote, `=`, `>`, `/`) is skipped.
+- `Table` turns plain values into cells: `null` gives an empty cell, an int or a float is rendered as PHP writes it (`2.5`). `new Td()` and `new Th()` take a string.
+- A header value is wrapped in `<strong>` unless it is empty (`'0'` is bold).
 
 ### Creating a Table
 
@@ -111,6 +119,18 @@ $table->setColumnWidth(0, 50)  // First column: 50%
       ->setColumnWidth(1, 25)  // Second column: 25%
       ->setColumnWidth(2, 25); // Third column: 25%
 ```
+
+The width is a percentage, written as `style="width:N%"` on the header cell. A column index the table does not have throws an `\OutOfRangeException`.
+
+### Table Attributes and Hidden Header
+
+```php
+$table = new Table(['', '']);
+$table->setAttribute('class', 'summary')
+      ->hideHeaders(); // no <thead>
+```
+
+With the header hidden, the column widths (set on the header cells) are not rendered either.
 
 ### Using Colspan
 
@@ -210,7 +230,11 @@ vendor/bin/phpunit --coverage-text
 
 ## Examples
 
-See the [examples](examples/) directory for more usage examples:
+See [examples/basic-usage.php](examples/basic-usage.php): `php examples/basic-usage.php` prints each table.
+
+## Changelog and upgrade
+
+See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.
 
 ## License
 

@@ -1,11 +1,11 @@
 {
     "name": "jdz/table",
     "type": "library",
-    "description": "A simple PHP Table generation library.",
+    "description": "A small HTML table builder: header cells, rows, colspans, attributes and inline styles",
     "keywords": [
         "JDZ",
         "table",
-        "core"
+        "html"
     ],
     "homepage": "https://jdz.joffreydemetz.com/table",
     "license": "MIT",

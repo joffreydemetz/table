@@ -117,4 +117,14 @@ class ThTest extends TestCase
         $this->assertStringContainsString('class="test"', $html);
         $this->assertStringContainsString('color:green', $html);
     }
+
+    public function testAZeroHeaderIsBold(): void
+    {
+        $this->assertSame('<th><strong>0</strong></th>', (new Th('0'))->render());
+    }
+
+    public function testAnEmptyHeaderIsNotBold(): void
+    {
+        $this->assertSame('<th></th>', (new Th(''))->render());
+    }
 }
