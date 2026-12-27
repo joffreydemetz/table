@@ -74,7 +74,7 @@ class TdTest extends TestCase
     public function testToString(): void
     {
         $td = new Td('test', 2);
-        $this->assertEquals('<td colspan="2">test</td>', (string)$td);
+        $this->assertEquals('<td colspan="2">test</td>', (string) $td);
     }
 
     public function testFluentInterface(): void

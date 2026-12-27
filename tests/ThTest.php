@@ -48,7 +48,7 @@ class ThTest extends TestCase
 
         $this->assertEquals([
             'color' => 'red',
-            'width' => '40%'
+            'width' => '40%',
         ], $th->styles);
     }
 
@@ -99,7 +99,7 @@ class ThTest extends TestCase
     public function testToString(): void
     {
         $th = new Th('Title');
-        $this->assertEquals('<th><strong>Title</strong></th>', (string)$th);
+        $this->assertEquals('<th><strong>Title</strong></th>', (string) $th);
     }
 
     public function testFluentInterface(): void

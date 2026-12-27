@@ -82,6 +82,6 @@ class CellTest extends TestCase
         $cell = new Cell('test');
         $cell->tag = 'td';
 
-        $this->assertEquals('<td>test</td>', (string)$cell);
+        $this->assertEquals('<td>test</td>', (string) $cell);
     }
 }

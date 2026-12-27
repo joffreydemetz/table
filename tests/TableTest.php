@@ -197,7 +197,7 @@ class TableTest extends TestCase
         $table = new Table(['Header']);
         $table->addRow(['Data']);
 
-        $this->assertEquals($table->render(), (string)$table);
+        $this->assertEquals($table->render(), (string) $table);
     }
 
     public function testComplexTableScenario(): void

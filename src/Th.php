@@ -4,6 +4,7 @@
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
+
 namespace JDZ\Table;
 
 use JDZ\Table\Cell;
@@ -13,28 +14,28 @@ use JDZ\Table\Cell;
  */
 class Th extends Cell
 {
-  public string $tag = 'th';
+    public string $tag = 'th';
 
-  /**
-   * @param  string  $value  The content, raw HTML; wrapped in `<strong>` unless empty.
-   * @return $this
-   */
-  public function setValue(string $value)
-  {
-    if ($value !== '') {
-      $value = '<strong>' . $value . '</strong>';
+    /**
+     * @param  string  $value  The content, raw HTML; wrapped in `<strong>` unless empty.
+     * @return $this
+     */
+    public function setValue(string $value)
+    {
+        if ($value !== '') {
+            $value = '<strong>' . $value . '</strong>';
+        }
+
+        return parent::setValue($value);
     }
 
-    return parent::setValue($value);
-  }
-
-  /**
-   * @param  int  $width  The column width, in percent.
-   * @return $this
-   */
-  public function setWidth(int $width)
-  {
-    $this->setStyle('width', $width . '%');
-    return $this;
-  }
+    /**
+     * @param  int  $width  The column width, in percent.
+     * @return $this
+     */
+    public function setWidth(int $width)
+    {
+        $this->setStyle('width', $width . '%');
+        return $this;
+    }
 }

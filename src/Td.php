@@ -4,6 +4,7 @@
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
+
 namespace JDZ\Table;
 
 use JDZ\Table\Cell;
@@ -13,28 +14,28 @@ use JDZ\Table\Cell;
  */
 class Td extends Cell
 {
-  public string $tag = 'td';
+    public string $tag = 'td';
 
-  /**
-   * @param  string  $value    The content, raw HTML.
-   * @param  int     $colspan  The number of columns it spans; 0 for no `colspan` attribute.
-   */
-  public function __construct(string $value = '', int $colspan = 0)
-  {
-    parent::__construct($value);
+    /**
+     * @param  string  $value    The content, raw HTML.
+     * @param  int     $colspan  The number of columns it spans; 0 for no `colspan` attribute.
+     */
+    public function __construct(string $value = '', int $colspan = 0)
+    {
+        parent::__construct($value);
 
-    if ($colspan) {
-      $this->setAttribute('colspan', $colspan);
+        if ($colspan) {
+            $this->setAttribute('colspan', $colspan);
+        }
     }
-  }
 
-  /**
-   * @param  int  $colspan  The number of columns it spans.
-   * @return $this
-   */
-  public function setColspan(int $colspan)
-  {
-    $this->setAttribute('colspan', $colspan);
-    return $this;
-  }
+    /**
+     * @param  int  $colspan  The number of columns it spans.
+     * @return $this
+     */
+    public function setColspan(int $colspan)
+    {
+        $this->setAttribute('colspan', $colspan);
+        return $this;
+    }
 }
