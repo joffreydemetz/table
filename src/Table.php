@@ -5,26 +5,25 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Table;
+declare(strict_types=1);
 
-use JDZ\Table\Attributes;
-use JDZ\Table\Th;
-use JDZ\Table\Td;
+namespace JDZ\Table;
 
 /**
  * An HTML table: a header row and body rows.
  *
  * Cell values are raw HTML, rendered as given: escape text yourself.
- * A value that is not a Th or a Td becomes one; an int or a float is
+ * A header that is not a Th becomes one, a row value that is not a cell becomes a Td
+ * (a Th in a row is a row header, 2.0.0); an int or a float is
  * rendered as PHP writes it, null as an empty cell.
  */
 class Table
 {
     /** @var list<Th> */
-    public array $headers = [];
+    public protected(set) array $headers = [];
 
-    /** @var list<list<Td>> */
-    public array $rows = [];
+    /** @var list<list<Cell>> */
+    public protected(set) array $rows = [];
 
     /** @var array<string, string> Attribute name => value. */
     protected array $attributes = [];
@@ -32,8 +31,8 @@ class Table
     protected bool $showHeader = true;
 
     /**
-     * @param  array<Th|string|int|float|null>         $headers  One per column.
-     * @param  array<array<Td|string|int|float|null>>  $rows     Each one passed to addRow().
+     * @param  array<Th|string|int|float|bool|\Stringable|null>  $headers  One per column.
+     * @param  array<array<Cell|string|int|float|bool|\Stringable|null>>  $rows  Each one passed to addRow().
      */
     public function __construct(array $headers, array $rows = [])
     {
@@ -41,7 +40,7 @@ class Table
             if ($header instanceof Th) {
                 $this->headers[] = $header;
             } else {
-                $this->headers[] = new Th($header ?? '');
+                $this->headers[] = new Th($header);
             }
         }
 
@@ -61,7 +60,7 @@ class Table
     /**
      * Leaves the `<thead>` out of the output.
      */
-    public function hideHeaders(): self
+    public function hideHeaders(): static
     {
         $this->showHeader = false;
         return $this;
@@ -69,10 +68,10 @@ class Table
 
     /**
      * @param  string  $key    The attribute name; an invalid name is skipped when rendered.
-     * @param  mixed   $value  Cast to string, escaped when rendered.
+     * @param  string|int|float|bool|\Stringable|null  $value  Cast to string, escaped when rendered.
      * @return $this
      */
-    public function setAttribute(string $key, mixed $value)
+    public function setAttribute(string $key, string|int|float|bool|\Stringable|null $value): static
     {
         $this->attributes[$key] = (string) $value;
         return $this;
@@ -114,17 +113,17 @@ class Table
     }
 
     /**
-     * @param  array<Td|string|int|float|null>  $row  One value per cell; a Td with a colspan covers several columns.
+     * @param  array<Cell|string|int|float|bool|\Stringable|null>  $row  One value per cell; a Td with a colspan covers several columns.
      * @return $this
      */
-    public function addRow(array $row)
+    public function addRow(array $row): static
     {
         $cols = [];
         foreach ($row as $value) {
-            if ($value instanceof Td) {
+            if ($value instanceof Cell) {
                 $cols[] = $value;
             } else {
-                $cols[] = new Td($value ?? '');
+                $cols[] = new Td($value);
             }
         }
 
@@ -139,7 +138,7 @@ class Table
      *
      * @throws \OutOfRangeException  When the table has no such column.
      */
-    public function setColumnWidth(int $colNb, int $width)
+    public function setColumnWidth(int $colNb, int $width): static
     {
         if (!isset($this->headers[$colNb])) {
             throw new \OutOfRangeException(sprintf('No column %d: the table has %d columns.', $colNb, count($this->headers)));

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Table\Tests;
 
 use JDZ\Table\Th;

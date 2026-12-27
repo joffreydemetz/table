@@ -5,34 +5,35 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Table;
+declare(strict_types=1);
 
-use JDZ\Table\Attributes;
+namespace JDZ\Table;
 
 /**
  * A table cell: a tag, a value, attributes and inline styles.
  *
- * The value is raw HTML, rendered as given: escape text yourself.
+ * The value is raw HTML, rendered as given: escape text yourself. An int or a float
+ * is rendered as PHP writes it, null as an empty cell (2.0.0).
  * Attribute and style values are escaped when rendered.
  */
-class Cell
+abstract class Cell
 {
     /** The tag name (`td`, `th`). */
-    public string $tag = '';
+    public protected(set) string $tag = '';
 
     /** The content, raw HTML. */
-    public string $value;
+    public protected(set) string $value;
 
     /** @var array<string, string> Attribute name => value. */
-    public array $attributes = [];
+    public protected(set) array $attributes = [];
 
     /** @var array<string, string> CSS property => value. */
-    public array $styles = [];
+    public protected(set) array $styles = [];
 
     /**
-     * @param  string  $value  The content, raw HTML.
+     * @param  string|int|float|bool|\Stringable|null  $value  The content, raw HTML.
      */
-    public function __construct(string $value = '')
+    public function __construct(string|int|float|bool|\Stringable|null $value = '')
     {
         $this->setValue($value);
     }
@@ -58,21 +59,21 @@ class Cell
     }
 
     /**
-     * @param  string  $value  The content, raw HTML.
+     * @param  string|int|float|bool|\Stringable|null  $value  The content, raw HTML.
      * @return $this
      */
-    public function setValue(string $value)
+    public function setValue(string|int|float|bool|\Stringable|null $value): static
     {
-        $this->value = $value;
+        $this->value = (string) $value;
         return $this;
     }
 
     /**
      * @param  string  $key    The attribute name; an invalid name is skipped when rendered.
-     * @param  mixed   $value  Cast to string, escaped when rendered.
+     * @param  string|int|float|bool|\Stringable|null  $value  Cast to string, escaped when rendered.
      * @return $this
      */
-    public function setAttribute(string $key, mixed $value)
+    public function setAttribute(string $key, string|int|float|bool|\Stringable|null $value): static
     {
         $this->attributes[$key] = (string) $value;
         return $this;
@@ -80,10 +81,10 @@ class Cell
 
     /**
      * @param  string  $key    The CSS property.
-     * @param  mixed   $value  Cast to string, escaped when rendered.
+     * @param  string|int|float|bool|\Stringable|null  $value  Cast to string, escaped when rendered.
      * @return $this
      */
-    public function setStyle(string $key, mixed $value)
+    public function setStyle(string $key, string|int|float|bool|\Stringable|null $value): static
     {
         $this->styles[$key] = (string) $value;
         return $this;

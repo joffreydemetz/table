@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Table\Tests;
 
 use JDZ\Table\Table;
@@ -453,5 +455,50 @@ class TableTest extends TestCase
             . ' </tbody>' . "\n"
             . '</table>' . "\n";
         $this->assertSame($expected, $table->render());
+    }
+
+    // 2.0.0
+
+    public function testAHeaderCellInARowIsARowHeader(): void
+    {
+        $table = (new Table(['', 'A']))->addRow([new Th('Total'), 3]);
+
+        $this->assertStringContainsString("   <th><strong>Total</strong></th>\n   <td>3</td>\n", $table->render());
+    }
+
+    public function testATableOfNumbers(): void
+    {
+        $table = new Table([1, 2.5, null, '0'], [['a' => 0, 'b' => 1.5, 'c' => null, 'd' => true]]);
+
+        $this->assertSame(['<strong>1</strong>', '<strong>2.5</strong>', '', '<strong>0</strong>'], array_map(static fn(Th $th): string => $th->value, $table->headers));
+        $this->assertSame(['0', '1.5', '', '1'], array_map(static fn($td): string => $td->value, $table->rows[0]));
+    }
+
+    public function testTheFluentMethodsKeepTheSubclass(): void
+    {
+        $table = new class (['A']) extends Table {
+            public function last(): string
+            {
+                return 'last';
+            }
+        };
+
+        $this->assertSame('last', $table->hideHeaders()->setAttribute('class', 'x')->addRow([1])->setColumnWidth(0, 10)->last());
+    }
+
+    public function testThePropertiesAreReadOnlyFromOutside(): void
+    {
+        $table = new Table(['A'], [[1]]);
+
+        foreach (['headers', 'rows'] as $name) {
+            try {
+                $table->{$name} = [];
+                $this->fail($name . ' cannot be written');
+            } catch (\Error $e) {
+                $this->assertStringContainsString('Cannot modify protected(set) property', $e->getMessage());
+            }
+        }
+        $this->assertCount(1, $table->headers);
+        $this->assertCount(1, $table->rows);
     }
 }

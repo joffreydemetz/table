@@ -5,23 +5,25 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Table;
+declare(strict_types=1);
 
-use JDZ\Table\Cell;
+namespace JDZ\Table;
 
 /**
  * A header cell (`<th>`): a non-empty value is wrapped in `<strong>`.
  */
 class Th extends Cell
 {
-    public string $tag = 'th';
+    public protected(set) string $tag = 'th';
 
     /**
-     * @param  string  $value  The content, raw HTML; wrapped in `<strong>` unless empty.
+     * @param  string|int|float|bool|\Stringable|null  $value  The content, raw HTML; wrapped in `<strong>` unless empty.
      * @return $this
      */
-    public function setValue(string $value)
+    public function setValue(string|int|float|bool|\Stringable|null $value): static
     {
+        $value = (string) $value;
+
         if ($value !== '') {
             $value = '<strong>' . $value . '</strong>';
         }
@@ -33,7 +35,7 @@ class Th extends Cell
      * @param  int  $width  The column width, in percent.
      * @return $this
      */
-    public function setWidth(int $width)
+    public function setWidth(int $width): static
     {
         $this->setStyle('width', $width . '%');
         return $this;

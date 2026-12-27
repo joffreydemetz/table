@@ -12,7 +12,7 @@ A small library that builds HTML tables: header cells, rows, colspans, attribute
 
 ## Requirements
 
-- PHP 8.2 or later (tested on 8.2 to 8.6)
+- PHP 8.5 or later (tested on 8.5 and 8.6). On PHP 8.2 to 8.4, use `^1.1`
 
 ## Installation
 
@@ -70,7 +70,8 @@ Output:
 - A cell value is **raw HTML**, rendered as given: escape text that comes from users yourself (`htmlspecialchars()`).
 - Attribute and style values are escaped when rendered (`"` becomes `&quot;`); an entity already in a value is kept, so `&amp;` stays `&amp;`.
 - An attribute whose name is not a valid HTML attribute name (a space, a quote, `=`, `>`, `/`) is skipped.
-- `Table` turns plain values into cells: `null` gives an empty cell, an int or a float is rendered as PHP writes it (`2.5`). `new Td()` and `new Th()` take a string.
+- A value is a string, an int, a float, a bool, a `\Stringable` or `null`, in `Table`, `new Td()`, `new Th()`, `setAttribute()` and `setStyle()`: a number is rendered as PHP writes it (`2.5`), `null` gives an empty cell.
+- The properties of `Table`, `Td` and `Th` can be read, not written: use the methods.
 - A header value is wrapped in `<strong>` unless it is empty (`'0'` is bold).
 
 ### Creating a Table
@@ -110,6 +111,14 @@ $cell->setStyle('color', 'red')
      ->setAttribute('class', 'highlight');
 
 $table->addRow([$cell, 'Data', 'More data']);
+```
+
+#### With a Row Header
+
+A `Th` in a row is rendered as a `<th>`:
+
+```php
+$table->addRow([new Th('Total'), 12, 30]);
 ```
 
 ### Setting Column Widths
@@ -234,7 +243,7 @@ See [examples/basic-usage.php](examples/basic-usage.php): `php examples/basic-us
 
 ## Changelog and upgrade
 
-See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.
+See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) to move from 1.x to 2.0.0.
 
 ## License
 

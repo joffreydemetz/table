@@ -5,22 +5,22 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Table;
+declare(strict_types=1);
 
-use JDZ\Table\Cell;
+namespace JDZ\Table;
 
 /**
  * A body cell (`<td>`).
  */
 class Td extends Cell
 {
-    public string $tag = 'td';
+    public protected(set) string $tag = 'td';
 
     /**
-     * @param  string  $value    The content, raw HTML.
-     * @param  int     $colspan  The number of columns it spans; 0 for no `colspan` attribute.
+     * @param  string|int|float|bool|\Stringable|null  $value  The content, raw HTML.
+     * @param  int  $colspan  The number of columns it spans; 0 for no `colspan` attribute.
      */
-    public function __construct(string $value = '', int $colspan = 0)
+    public function __construct(string|int|float|bool|\Stringable|null $value = '', int $colspan = 0)
     {
         parent::__construct($value);
 
@@ -33,7 +33,7 @@ class Td extends Cell
      * @param  int  $colspan  The number of columns it spans.
      * @return $this
      */
-    public function setColspan(int $colspan)
+    public function setColspan(int $colspan): static
     {
         $this->setAttribute('colspan', $colspan);
         return $this;

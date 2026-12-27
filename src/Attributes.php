@@ -5,6 +5,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Table;
 
 /**
@@ -20,8 +22,8 @@ final class Attributes
      * An attribute whose name is not a valid HTML attribute name is skipped.
      * Values are escaped, an entity already in a value is kept (`&amp;` stays `&amp;`).
      *
-     * @param  array<string, string>  $attributes  Name => value.
-     * @param  array<string, string>  $styles      CSS property => value, rendered as a `style` attribute.
+     * @param  array<array-key, string>  $attributes  Name => value.
+     * @param  array<array-key, string>  $styles      CSS property => value, rendered as a `style` attribute.
      * @return string  Empty when there is nothing to render, else starts with a space.
      */
     public static function render(array $attributes, array $styles = []): string
